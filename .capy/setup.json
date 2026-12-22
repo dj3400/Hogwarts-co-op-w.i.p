@@ -1,0 +1,18 @@
+{
+  "format_version": 1,
+  "scripts": {
+    "initialize": "set -euo pipefail\ncd HogwartsLegacyCoop_Repo\nfor f in main.dll melty_net.h melty_net.cpp; do\n  test -s \"$f\" || { echo \"missing or empty mod payload: $f\" >&2; exit 1; }\ndone\nPY=python3\n\"$PY\" -c 'import sys' >/dev/null 2>&1 || PY=python\n\"$PY\" - <<'PY'\nimport pathlib, re, sys\nheader = pathlib.Path(\"melty_net.h\").read_text(encoding=\"utf-8\")\nimpl = pathlib.Path(\"melty_net.cpp\").read_text(encoding=\"utf-8\")\ndeclared = set(re.findall(r\"^void\\s+(\\w+)\\s*\\(\", header, re.M))\ndefined = set(re.findall(r\"^void\\s+(\\w+)\\s*\\(\", impl, re.M))\nmissing = sorted(declared - defined)\nif missing:\n    sys.exit(f\"melty_net.h declares functions with no definition in melty_net.cpp: {missing}\")\nprint(f\"melty_net: {len(declared)} declared functions defined, payload files present\")\nPY\necho \"hogwarts-co-op-w.i.p: UE4.27 MeltyNet mod payload verified (prebuilt main.dll; no build step, no dependencies to install)\"",
+    "refresh": "set -euo pipefail\ncd HogwartsLegacyCoop_Repo\nfor f in main.dll melty_net.h melty_net.cpp; do\n  test -s \"$f\" || { echo \"missing or empty mod payload: $f\" >&2; exit 1; }\ndone\nPY=python3\n\"$PY\" -c 'import sys' >/dev/null 2>&1 || PY=python\n\"$PY\" - <<'PY'\nimport pathlib, re, sys\nheader = pathlib.Path(\"melty_net.h\").read_text(encoding=\"utf-8\")\nimpl = pathlib.Path(\"melty_net.cpp\").read_text(encoding=\"utf-8\")\ndeclared = set(re.findall(r\"^void\\s+(\\w+)\\s*\\(\", header, re.M))\ndefined = set(re.findall(r\"^void\\s+(\\w+)\\s*\\(\", impl, re.M))\nmissing = sorted(declared - defined)\nif missing:\n    sys.exit(f\"melty_net.h declares functions with no definition in melty_net.cpp: {missing}\")\nprint(f\"melty_net: {len(declared)} declared functions defined, payload files present\")\nPY"
+  },
+  "timeouts": {
+    "initialize": 60,
+    "refresh": 60
+  },
+  "startup": [],
+  "commands": [
+    {
+      "name": "Verify mod payload",
+      "command": "cd \"$(git rev-parse --show-toplevel)/HogwartsLegacyCoop_Repo\" && for f in main.dll melty_net.h melty_net.cpp; do test -s \"$f\" || { echo \"missing or empty mod payload: $f\" >&2; exit 1; }; done && echo \"payload files present\""
+    }
+  ]
+}

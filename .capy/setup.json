@@ -7,7 +7,7 @@
   },
   "timeouts": {
     "initialize": 60,
-    "refresh": 30
+    "refresh": 60
   },
   "startup": [],
   "commands": [
